@@ -1,17 +1,18 @@
 {{ $cover := partial "cover.html" . }}
+{{ $ko := eq .Lang "ko" }}
 {{ $name := path.Base .File.Dir }}
 {{ $topic := index (dict "extract-binary-from-photo" "picoCTF" "ghost-and-cloudflare" "Self-hosting" "obs-split-audio" "Streaming") $name }}
 <div class="row">
 <div>
 <div class="meta">
-<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format (cond $ko "2006년 1월 2일" "Jan 2, 2006") }}</time>
 {{ with .GetTerms "categories" }}
   {{ $label := $topic | default (index $.Params.categories 0) }}
   {{ range . }}
-    {{ if eq (lower .Data.Term) (lower $label) }} · <a href="{{ .RelPermalink }}">{{ $label }}</a>{{ end }}
+    {{ if eq (lower .Data.Term) (lower $label) }} · <a href="{{ .RelPermalink }}">{{ if $ko }}{{ partial "page-title.html" . }}{{ else }}{{ $label }}{{ end }}</a>{{ end }}
   {{ end }}
 {{ end }}
-{{ with .GetTerms "tags" }} · {{ range . }}<a href="{{ .RelPermalink }}">#{{ .Data.Term }}</a> {{ end }}{{ end }}
+{{ with .GetTerms "tags" }} · {{ range . }}<a href="{{ .RelPermalink }}">#{{ if $ko }}{{ partial "page-title.html" . }}{{ else }}{{ .Data.Term }}{{ end }}</a> {{ end }}{{ end }}
 </div>
 <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
 <p>{{ .Description }}</p>

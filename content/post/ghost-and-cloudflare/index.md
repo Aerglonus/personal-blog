@@ -510,6 +510,8 @@ cloudflared tunnel list
 
 After creating the tunnel it's time to create the `config.yml` file inside the `.cloudflared` folder this is where you tell the tunnel where and what service to look for.
 
+Since this folder also contains the tunnel credentials, I keep the archive private when I {{< post-link "backup-linux-permissions" "back up the folder and its Linux permissions" >}}.
+
 ```bash
 # move the .cloudflared folder
 cd ~/.cloudflared

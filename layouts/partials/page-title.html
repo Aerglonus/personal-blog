@@ -1,0 +1,9 @@
+{{- $title := .Title -}}
+{{- if eq .Lang "ko" -}}
+  {{- $key := .Kind -}}
+  {{- if .IsSection }}{{ $key = .Section }}{{ end -}}
+  {{- if eq .Kind "taxonomy" }}{{ $key = .Data.Plural }}{{ end -}}
+  {{- if eq .Kind "term" }}{{ $key = lower .Data.Term }}{{ end -}}
+  {{- if ne .Kind "page" }}{{ $title = index hugo.Data.ko_labels $key | default $title }}{{ end -}}
+{{- end -}}
+{{- return $title -}}

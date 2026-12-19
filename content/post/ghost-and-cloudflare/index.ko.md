@@ -1,8 +1,9 @@
 +++
 author = "Lonus"
-title = "How to install & host Ghost with Cloudflare Argo tunnel"
+title = "Cloudflare Argo Tunnel로 Ghost 블로그 설치하고 호스팅하기"
+slug = "how-to-install-host-ghost-with-cloudflare-argo-tunnel"
 date = "2022-06-15"
-description = "A guide to teach you how to run Ghost and Cloudflare Argo Tunnel"
+description = "Ubuntu에 Ghost를 설치하고 NGINX와 Cloudflare Argo Tunnel을 연결해 공인 IP 없이 블로그를 운영한 과정을 정리했습니다."
 tags = [
     "guide",
     "self-hosted",
@@ -23,147 +24,147 @@ image = "cloudflared-ghost.png"
 
 <!--adsense-->
 
-# Overview
+# 시작하기 전에 {#overview}
 
-You are here for a reason
+이 글을 찾아오셨다면 아마 저와 비슷한 상황일 겁니다.
 
-- You want to self host your own site but you don't have a public IP and you can't pay your ISP for one because you're poor.
+- 집에서 직접 사이트를 운영하고 싶은데 공인 IP가 없고, 통신사에 추가 비용을 내기도 부담스럽다면요.
 
-# Requirements:
+# 준비물 {#requirements}
 
-- Nodejs (v16x)
+- Node.js 16.x
 
-- NGIX
+- NGINX
 
 - Ubuntu 20.04
 
 - MySQL
 
-- Cloudflare account.
+- Cloudflare 계정
 
-- Domain name.
+- 도메인 이름
 
-- Cloudflared tunnel service.
+- cloudflared 터널 서비스
 
 - Ghost
 
 - Certbot
 
-> **notice:** If you doing in on a old machine keep in mind that you might have a bunch of error and crashes one of them its explained at the end.
+> **참고** 이 글은 2022년에 제가 사용한 환경을 기준으로 썼습니다. 오래된 컴퓨터에서는 오류가 나거나 프로그램이 갑자기 종료될 수 있습니다. 제가 겪은 문제 하나는 글 마지막에 정리해 뒀습니다.
 
-## FIRST THING
+## 가장 먼저 할 일 {#first-thing}
 
 ```bash
 sudo apt update
 sudo apt upgrade
 ```
 
-## INSTALLING NGINX
+## NGINX 설치하기 {#installing-nginx}
 
 ```bash
 sudo apt install nginx
 ```
 
-Once is installed sometimes it doesn't automatically run `NGINX` so lets check if its running if not lets enable it
+설치가 끝나도 `NGINX`가 자동으로 시작되지 않을 때가 있습니다. 실행 상태를 확인하고 멈춰 있다면 시작합니다.
 
 ```bash
-# to check if its running run
+# 실행 상태 확인
 sudo systemctl status nginx
 
-# if the output doesn't say its running run
+# 실행 중이 아니라면 다음 명령어로 시작
 sudo systemctl start nginx
 ```
 <!--adsense-->
-## INSTALLING NODEJS
+## Node.js 설치하기 {#installing-nodejs}
 
-`sudo apt-get install nodejs` doesn't install out of the box the supported version for Ghost so don't do it before running the following command.
+당시 Ubuntu에서 `sudo apt-get install nodejs`만 실행하면 Ghost가 지원하는 버전이 설치되지 않았습니다. 그래서 먼저 아래와 같이 저장소를 설정했습니다.
 
 ```bash
 curl -sL https://deb.nodesource.com/setup_16.x | sudo -E bash
 sudo apt install -y nodejs
 ```
 
-You can also install it with `nvm` .
+`nvm`을 사용해 설치하는 방법도 있습니다.
 
-Install `nvm` if you don't have it :
+`nvm`이 없다면 먼저 설치하세요.
 
 ```bash
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash
 ```
 
-after you have it installed you can now install nodejs by running:
+설치가 끝나면 다음 명령어로 Node.js를 설치할 수 있습니다.
 
 ```bash
-nvm install --lts # installs the supported version
-# It automatically changes to the version you installed
-# if you want to check the installed version run
+nvm install --lts # LTS 버전 설치
+# 설치한 버전으로 자동 전환됩니다.
+# 설치된 버전 목록을 확인하려면 아래 명령어를 실행하세요.
 nvm ls
-# and itll show you current installed versions and the one
-# is in use.
+# 설치된 버전 목록과 함께
+# 현재 사용 중인 버전이 표시됩니다.
 ```
 
-If by the time you are doing this the `LTS` of nodejs changed or the one supported in Ghost you can do:
+이 글을 읽을 때 Node.js의 `LTS` 버전이나 Ghost가 지원하는 버전이 달라졌다면 아래처럼 원하는 버전을 직접 선택할 수 있습니다.
 
 ```bash
-nvm ls-remote # it'll show you all the node versions available
-# Select the one that ghost supports
-nvm install v16.5.1 # change the version to the one you want
-# and
-nvm use v16.5.1 # again type the one you just installed
+nvm ls-remote # 설치 가능한 Node.js 버전 목록
+# Ghost에서 지원하는 버전을 선택하세요.
+nvm install v16.5.1 # 원하는 버전으로 바꾸세요.
+# 설치한 버전으로 전환
+nvm use v16.5.1 # 방금 설치한 버전을 입력하세요.
 ```
 <!--adsense-->
-## INSTALLING MYSQL
+## MySQL 설치하기 {#installing-mysql}
 
-To install it run the following:
+다음 명령어를 실행합니다.
 
 ```bash
 sudo apt install mysql-server
 ```
 
-### Set up MySQL user that `Ghost` is going to use
+### Ghost 설치에 사용할 MySQL 사용자 설정하기 {#set-up-mysql-user-that-ghost-is-going-to-use}
 
-Enter MySQL:
+MySQL에 접속합니다.
 
 ```bash
 sudo mysql -u root -p
-# It'll prompt you to enter your root password
+# root 비밀번호를 입력하라는 메시지가 나옵니다.
 ```
 
-Now update the user with this command. Make sure to replace `password` with your own secure password **KEEP THE QUOTE MARKS**
+아래 명령어로 사용자 설정을 변경합니다. `password`는 본인이 사용할 안전한 비밀번호로 바꾸세요. **비밀번호 양쪽의 작은따옴표는 그대로 두세요.**
 
 ```sql
 ALTER USER 'root'@'localhost' IDENTIFIED WITH mysql_native_password BY 'password';
 ```
 
-Doing so it should prompt you with the following:
+다음과 같은 결과가 나오면 됩니다.
 
 ```sql
 Query OK, 0 rows affected (0.18 sec)
 ```
 
-The password and user are all set up now you can exit MySQL
+사용자와 비밀번호 설정을 마쳤으니 MySQL에서 나옵니다.
 
 ```sql
 quit or \q
 ```
 <!--adsense-->
-# INSTALLING GHOST-CLI AND SETTING GHOST FOLDER
+# Ghost-CLI 설치 및 Ghost 폴더 준비하기 {#installing-ghost-cli-and-setting-ghost-folder}
 
-To install Ghost-CLI do :
+Ghost-CLI는 아래 명령어로 설치합니다.
 
 ```bash
 sudo npm install ghost-cli@latest --location=global
 ```
 
-For now lets set up where our Ghost site its going to be installed
+이제 Ghost 사이트를 설치할 위치를 정해 볼게요.
 
-Create the folder inside the `/var/www` path. you can install it wherever you want but this is the preferred path so `NGINX` can detect your Ghost site.
+`/var/www` 아래에 폴더를 만듭니다. 다른 곳에 설치해도 되지만 저는 NGINX 설정에 맞춰 이 경로를 사용했습니다.
 
 ```bash
 sudo mkdir -p /var/www/your-site-name
 ```
 
-Give the folder the proper permissions to your user :
+사용 중인 계정이 폴더에 접근할 수 있도록 소유자와 권한을 설정합니다.
 
 ```bash
 sudo chown $USER:$USER /var/www/your-folder-site-name
@@ -173,77 +174,77 @@ sudo chown $USER:$USER /var/www/your-folder-site-name
 sudo chmod 775 /var/www/your-folder-site-name
 ```
 <!--adsense-->
-## INSTALL GHOST
+## Ghost 설치하기 {#install-ghost}
 
-Move to the folder where your Ghost site it's going to be installed
+Ghost 사이트를 설치할 폴더로 이동합니다.
 
 ```bash
 cd /var/www/your-folder-site-name
 ```
 
-Once you are inside the folder type :
+폴더 안에서 다음 명령어를 실행합니다.
 
 ```bash
 ghost install
 ```
 
-Let it run and when itll prompt you with:
+잠시 기다리면 아래 질문들이 나옵니다. 각 질문 옆에 제가 선택한 설정을 적어 뒀습니다.
 
 ```bash
-Enter your blog URL: # put your domain name don't use localhost unless your installing in development mode
-Enter your MySQL hostname: #keep it in localhost so just press enter
-Enter your MySQL username: root # if you used a different user change it to it.
-Enter your MySQL password: # use the same password you put when we set upt mysql
-Enter your Ghost database name: # just press enter
+Enter your blog URL: # 도메인 이름을 입력하세요. 개발 환경에서만 localhost를 사용하세요.
+Enter your MySQL hostname: # localhost를 그대로 쓰려면 Enter를 누르세요.
+Enter your MySQL username: root # 다른 사용자를 만들었다면 해당 이름을 입력하세요.
+Enter your MySQL password: # MySQL을 설정할 때 지정한 비밀번호를 입력하세요.
+Enter your Ghost database name: # Enter를 누르세요.
 Setting up "ghost" system user
 ? Do you wish to set up "ghost" mysql user? (Y/n) : Y
-Do you wish to set up Nginx? (Y/n) : Y # so it automatically creates the nginx config files
-Setting up SSL : # press no since we are gonna add manually the certificates to the config file later
-Setting up Systemd: # press yes if you want your site to run on boot
-Do you want to start Ghost?: N #press no since we need to set up more things before we run the site
+Do you wish to set up Nginx? (Y/n) : Y # NGINX 설정 파일을 자동으로 생성합니다.
+Setting up SSL : # 인증서를 나중에 직접 추가할 예정이므로 N을 선택합니다.
+Setting up Systemd: # 부팅할 때 사이트를 자동으로 시작하려면 Y를 선택합니다.
+Do you want to start Ghost?: N # 아직 설정이 남았으니 N을 선택합니다.
 ```
 <!--adsense-->
-# SETTING UP CERTBOT AND LETSENCRYPT CERTIFICATES
+# Certbot과 Let's Encrypt 인증서 설정하기 {#setting-up-certbot-and-letsencrypt-certificates}
 
-If your Ubuntu installation comes with a certbot package preinstalled you might need to remove before doing this
+Ubuntu에 Certbot 패키지가 이미 설치돼 있다면 다음 단계로 넘어가기 전에 기존 패키지를 제거해야 할 수도 있습니다.
 
 ```bash
 sudo apt-get remove certbot
 ```
 
-Execute the following to make sure you have the latest version of snapd installed
+아래 명령어로 snapd를 최신 상태로 업데이트합니다.
 
 ```bash
 sudo snap install core; sudo snap refresh core
 ```
 
-## Installing CERTBOT
+## Certbot 설치하기 {#installing-certbot}
 
 ```bash
 sudo snap install --classic certbot
 ```
 
-## Make the command available
+## 명령어 경로 설정하기 {#make-the-command-available}
 
-Execute the following instruction on the command line on the machine to ensure that the `certbot` command can be run.
+터미널에서 `certbot` 명령어를 바로 실행할 수 있도록 아래 명령어로 링크를 만듭니다.
 
 ```bash
 sudo ln -s /snap/bin/certbot /usr/bin/certbot
 ```
 <!--adsense-->
-## Installing NGINX and CLOUDFLARE plugins
+## NGINX와 Cloudflare 플러그인 설치하기 {#installing-nginx-and-cloudflare-plugins}
 
-### Installing NGINX plugin
+### NGINX 플러그인 설치하기 {#installing-nginx-plugin}
 
-In order to automatically put the certificates in the site config file we must need nginx certbot plugin, so to install it run :
+사이트 설정 파일에 인증서를 자동으로 적용하려고 Certbot의 NGINX 플러그인을 설치했습니다.
 
 ```bash
 sudo apt install certbot python3-certbot-nginx
 ```
 
-### Installing and setting up cloudflare plugin
+### Cloudflare 플러그인 설치 및 설정하기 {#installing-and-setting-up-cloudflare-plugin}
 
-And since where we installing the site the IP isn't a public one we need to get the certificates by doing dns challenges to cloudflare so lets install the certbot plugin first :
+사이트를 설치할 컴퓨터에 공인 IP가 없어서 Cloudflare DNS를 통해 도메인 소유권을 확인하고 인증서를 발급받기로 했습니다. 먼저 Certbot 플러그인을 설치합니다.
 
 ```bash
 sudo apt install certbot python3-certbot-dns-cloudflare
@@ -251,47 +252,47 @@ sudo apt install certbot python3-certbot-dns-cloudflare
 
 ---
 <!--adsense-->
-### Generate an API token for CloudFlare
+### Cloudflare API 인증 정보 확인하기 {#generate-an-api-token-for-cloudflare}
 
-> At this point im assuming you have already added your domain name to Cloudflare as your DNS provide.
-
----
-
-- Navigate to [Cloudflare | Web Performance &amp; Security](https://dash.cloudflare.com/profile/api-tokens)
-- Next to "Global API Key", click "View".
-- Copy the token that's shown. We will need this token in the next step.
-
-### Store the CloudFlare API token on the server
+> 여기까지 진행했다면 도메인을 Cloudflare에 추가하고 DNS 관리도 Cloudflare에 맡긴 상태라고 가정하겠습니다.
 
 ---
 
-Create a file to hold your secret API key like this:
+- [Cloudflare API 토큰 관리 페이지](https://dash.cloudflare.com/profile/api-tokens)를 엽니다.
+- 제가 당시 사용한 키는 **Global API Key** 옆의 **View**를 누르면 확인할 수 있습니다.
+- 다음 단계에서 이 키를 사용했습니다. 전역 키는 계정 전체에 접근할 수 있어 새로 설정할 때는 [Certbot 문서에서 권장하는 제한된 권한의 API 토큰](https://certbot-dns-cloudflare.readthedocs.io/en/stable/)을 사용하세요. 토큰을 사용할 때는 인증 정보 파일 형식도 달라집니다.
+
+### 서버에 Cloudflare API 인증 정보 저장하기 {#store-the-cloudflare-api-token-on-the-server}
+
+---
+
+아래 예시는 당시 사용한 전역 API 키 방식입니다. 키를 보관할 파일을 만듭니다.
 
 ```bash
-# create the folder where the file its going to be stored
+# 파일을 보관할 폴더 생성
 sudo mkdir -p /etc/letsencrypt/secrets
-# create the file
+# 파일 생성
 sudo touch /etc/letsencrytp/secrets/cloudflare.ini
-# give the file the permissions
+# 파일 권한 설정
 sudo chown root:root /etc/letsencrypt/cloudflare.ini
 sudo chmod 600 /etc/letsencrypt/cloudflare.ini
 ```
 
-The insert your API details:
+이제 파일에 인증 정보를 입력합니다.
 
 ```bash
 sudo nano /etc/letsencrypt/secrets/cloudflare.ini
 ```
 
-Put your Cloudfalre account email and API key that you got from the previous step:
+Cloudflare 계정의 이메일 주소와 앞에서 확인한 API 키를 넣습니다.
 
 ```bash
-# Cloudflare API credentials used by Certbot
-dns_cloudflare_email = # the email you use to login to cloudflare
-dns_cloudflare_api_key = # the API you got before
+# Certbot이 사용할 Cloudflare API 인증 정보
+dns_cloudflare_email = # Cloudflare 로그인 이메일
+dns_cloudflare_api_key = # 앞에서 확인한 API 키
 ```
 <!--adsense-->
-### Request your certificate with certbot
+### Certbot으로 인증서 요청하기 {#request-your-certificate-with-certbot}
 
 ---
 
@@ -299,11 +300,11 @@ dns_cloudflare_api_key = # the API you got before
 sudo certbot certonly --dns-cloudflare --dns-cloudflare-credentials /etc/letsencrypt/secrets/cloudflare.ini
 ```
 
-Enter the email you are going to be using for the renewal notifications and accept the ToS then add the domain you want to get the certificates for (the one you are going to use for the ghost site).
+갱신 알림을 받을 이메일 주소를 입력하고 이용 약관에 동의한 다음 인증서를 발급받을 도메인을 입력합니다. Ghost 사이트에 사용할 도메인입니다.
 
 ```bash
 Enter email address (used for urgent renewal and security notices) (Enter 'c' to
-cancel): # your email here
+cancel): # 이메일 주소 입력
 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 Please read the Terms of Service at
 https://letsencrypt.org/documents/LE-SA-v1.2-November-15-2017.pdf. You must
@@ -348,17 +349,17 @@ IMPORTANT NOTES:
    Donating to EFF:                    https://eff.org/donate-le
 ```
 <!--adsense-->
-### Telling CERTBOT to add the certificates to the nginx config file of your site.
+### Certbot으로 NGINX 사이트 설정에 인증서 적용하기 {#telling-certbot-to-add-the-certificates-to-the-nginx-config-file-of-your-site}
 
 ---
 
-To make certbot add them automatically run :
+Certbot이 인증서를 자동으로 적용하도록 아래 명령어를 실행합니다.
 
 ```bash
 sudo certbot --nginx
 ```
 
-If after running the commad you get this error :
+실행 후 아래와 같은 오류가 나올 수 있습니다.
 
 ```bash
 Plugins selected: Authenticator nginx, Installer nginx
@@ -366,33 +367,33 @@ No names were found in your configuration files. Please enter in your domain
 name(s) (comma and/or space separated)  (Enter 'c' to cancel):
 ```
 
-Theres a reason why, as you can read Certbot is not capable of detecting the `conf` of your site that Ghost automatically added to `sites-available` and `Certbot` is looking for a `conf` file with a `domain name` .
+오류 메시지를 보면 Certbot이 도메인 이름에 맞는 서버 설정을 찾지 못했습니다. Ghost가 `sites-available`에 설정 파일을 만들어 뒀는데도 Certbot이 해당 설정을 읽지 못하고 있었습니다.
 
-So a way to fix this is modify the `nginx,conf` file and include the path to `sites-enabled`
+저는 `nginx.conf`를 수정해 `sites-enabled` 경로를 포함하도록 했습니다.
 
 ```bash
-# modify the nginx.conf file
+# nginx.conf 파일 수정
 sudo nano /etc/nginx/nginx.conf
 ```
 
-And add the following line inside the `http {}`block
+`http {}` 블록 안에 다음 줄을 추가합니다.
 
 ```bash
 include /etc/nginx/sites-enabled/*;
 ```
 
-Save it and reload NGINX.
+저장하고 NGINX 설정을 다시 불러옵니다.
 
 ```bash
 sudo systemctl reload nginx
 ```
 
-So now if we run the `Certbot`command we should get the following:
+이제 `Certbot` 명령어를 다시 실행하면 아래와 같은 결과가 나옵니다.
 
 ```bash
-# command to put the certificates in the conf file
+# 설정 파일에 인증서를 적용하는 명령어
 sudo certbot --nginx
-# Output prompt
+# 실행 결과
 Plugins selected: Authenticator nginx, Installer nginx
 
 Which names would you like to activate HTTPS for?
@@ -432,46 +433,46 @@ You should test your configuration at:
 https://www.ssllabs.com/ssltest/analyze.html?d=yourdomain
 ```
 
-If you check your site`conf` file the certificates should be applied and all the extra configuration too.
+사이트의 `conf` 파일을 열어 보면 인증서 경로와 관련 설정이 추가돼 있습니다.
 
-> For more information on how to renew the type `certbot --help` or type `sudo certbot renew` this wil renew all your certificates so if you have multiple certificates for different domains and you want to renew a specific one run `certbot certonly --force-renew -d yourdomain.com`.
+> 갱신 옵션은 `certbot --help`로 확인할 수 있습니다. `sudo certbot renew`는 관리 중인 인증서 가운데 갱신 시기가 된 인증서를 갱신합니다. 여러 도메인 중 특정 도메인의 인증서만 강제로 다시 발급받을 때 쓴 명령어는 `certbot certonly --force-renew -d yourdomain.com`입니다.
 
 
 <!--adsense-->
-## Setting up Cloudflare Tunnel
+## Cloudflare Tunnel 설정하기 {#setting-up-cloudflare-tunnel}
 
 ---
 
-### Install the Cloudflared service:
+### cloudflared 서비스 설치하기 {#install-the-cloudflared-service}
 
-**NOTE**
+**참고**
 
-> A little note on why i don't use the `Zero Trust Dashboard` and I do this manually.
+> 제가 `Zero Trust Dashboard` 대신 터널을 직접 설정한 이유를 잠깐 설명할게요.
 >
-> 1 - `Zero Trust dasboard` lacks of configuration options compared to when you create the tunnel manually.
+> 1 - 당시에는 대시보드에서 선택할 수 있는 설정이 직접 구성할 때보다 적었습니다.
 >
-> **Example:**
+> **제가 겪은 예를 들어 볼게요.**
 >
-> If you install the service and create the tunnel through the `Zero Trust Dashboard` pointing to `localhost:2368` where Ghost server is running and when you the service you are going to encounter into a problem of `ERRO_TO_MANY_REDIRECTS` after many hours trying to know why was this happening I found out that setting `noTLSVerfiy` to `true` the site loads And the only way to do this is when you create the tunnel manually since the `Zero Trust Dashboard` doesn't have this option.
+> 대시보드에서 터널을 만들고 Ghost가 실행 중인 `localhost:2368`로 연결했더니 `ERR_TOO_MANY_REDIRECTS` 오류가 났습니다. 몇 시간 동안 원인을 찾다가 아래처럼 NGINX의 HTTPS 주소를 사용하고 `noTLSVerify`를 `true`로 설정하니 제 환경에서는 사이트가 열렸습니다. 당시 대시보드에서 이 옵션을 찾지 못해서 직접 설정 파일을 작성했습니다.
 
-First you have to switch to the `root` user
+먼저 `root` 사용자로 전환합니다.
 
 ```bash
-# to change to the root user simply type
+# root 사용자로 전환
 sudo su
 ```
 
-Once you are in the `root` user run the following :
+`root`로 전환한 다음 아래 명령어를 실행합니다.
 
 ```bash
 wget -q https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb && dpkg -i cloudflared-linux-amd64.deb
 ```
 
-This will download the cloudflared package install it.
+이 명령어로 cloudflared 패키지를 내려받아 설치합니다.
 
 <!--adsense-->
 
-### Authenticate cloudflared
+### cloudflared 인증하기 {#authenticate-cloudflared}
 
 ---
 
@@ -479,53 +480,55 @@ This will download the cloudflared package install it.
 cloudflared tunnel login
 ```
 
-Running this command will:
+위 명령어를 실행하면 다음 두 가지 작업이 진행됩니다.
 
-- Open a browser window and prompt you to log in to your Cloudflare account. After logging in to your account, select your domain.(If after login in it doesn't redirect you the correct page just click on the link that its in your terminal.)
-- Generate an account certificate, the [cert.pem file](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/tunnel-useful-terms/#cert-pem), in the [default `cloudflared` directory](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/tunnel-useful-terms/#default-cloudflared-directory).
+- 브라우저가 열리면 Cloudflare 계정에 로그인한 뒤 도메인을 선택합니다. 로그인 후 필요한 페이지가 열리지 않으면 터미널에 표시된 링크를 클릭하세요.
+- [cloudflared 기본 디렉터리](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/tunnel-useful-terms/#default-cloudflared-directory)에 계정 인증서인 [cert.pem 파일](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/tunnel-useful-terms/#cert-pem)이 생성됩니다.
 
-### Creating the tunnel
+### 터널 만들기 {#creating-the-tunnel}
 
 ---
 
-To create the tunnel run :
+아래 명령어로 터널을 만듭니다.
 
 ```bash
-# Create the tunnel
+# 터널 생성
 cloudflared tunnel create <NAME>
-# Running this command will:
-# 1 - Create a tunnel by establishing a persistent relationship between
-# the name you provide and a UUID for your tunnel. At this point,
-# no connection is active within the tunnel yet.
-# 2 - Generate a tunnel credentials file in the default cloudflared directory.
-# 3 - Create a subdomain of .cfargotunnel.com.
-#From the output of the command, take note of the tunnel’s UUID and
-# the path to your tunnel’s credentials file.
+# 이 명령어가 하는 일
+# 1 - 지정한 이름과 터널 UUID를 연결해
+# 터널을 만듭니다. 이 시점에는 아직
+# 터널을 통한 연결이 활성화되지 않았습니다.
+# 2 - cloudflared 기본 디렉터리에 터널 인증 정보 파일을 만듭니다.
+# 3 - .cfargotunnel.com의 하위 도메인을 만듭니다.
+# 출력 결과에서 터널 UUID와
+# 터널 인증 정보 파일 경로를 적어 두세요.
 
-# Check that the tunnel was creating
+# 터널이 만들어졌는지 확인
 cloudflared tunnel list
-# It'll prompt you with the tunnels that you have created including
-# the ones that you created through zero trust dashboard.
+# 직접 만든 터널뿐 아니라
+# Zero Trust 대시보드에서 만든 터널도 표시됩니다.
 ```
 
-After creating the tunnel it's time to create the `config.yml` file inside the `.cloudflared` folder this is where you tell the tunnel where and what service to look for.
+터널을 만들었으면 `.cloudflared` 폴더 안에 `config.yml` 파일을 만듭니다. 이 파일에 터널이 어느 주소의 어떤 서비스로 요청을 전달할지 지정합니다.
+
+이 폴더에는 터널 인증 정보도 들어 있습니다. 그래서 저는 {{< post-link "backup-linux-permissions" "Linux 권한을 유지한 채 폴더를 백업" >}}할 때 백업 파일을 다른 사람이 볼 수 없는 곳에 보관합니다.
 
 ```bash
-# move the .cloudflared folder
+# .cloudflared 폴더로 이동
 cd ~/.cloudflared
-# If you LS that directory you will see two files
+# 이 디렉터리에서 ls를 실행하면 파일 두 개가 보입니다.
 ls
 cert.pem the-tunnel-you-created-UUID.json
 
-# create the config file
+# 설정 파일 생성
 touch config.yml
 
 
-# Open it and add the following
+# 파일을 열어 아래 내용 입력
 nano config.yml
 ```
 
-Add the following to the config file
+설정 파일에 아래 내용을 추가합니다.
 
 ```vim
 tunnel: your-tunnel-UUID
@@ -539,76 +542,76 @@ ingress:
   - service: http_status:404
 ```
 
-- **hostname:** Here add the domain you are going to use. Make sure is the same you put in your Ghost setup.
+- **hostname**에는 Ghost 설치 과정에서 입력한 것과 같은 도메인 이름을 넣습니다.
 
-- **service:** Since we added SSL certificates and NGINX it's in charge of redirecting everything we don't need to put the `localhost:2368` where Ghost server is normally running.
+- **service**에는 인증서를 적용한 NGINX의 주소를 넣습니다. NGINX가 요청을 전달하므로 Ghost가 실행 중인 `localhost:2368`로 직접 연결하지 않습니다.
 
-- **originRequest:**
+- **originRequest**는 원본 서버에 요청을 보낼 때 적용할 설정입니다.
 
-  - **noTLSVerfiy: true** # Don't remove this or you are going to get the `ERROR_TO_MANY_REDIRECTS` error.
+  - **noTLSVerify: true**는 제 환경에서 사용한 설정입니다. 이 옵션은 [원본 서버의 TLS 인증서 검증을 끕니다](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/configure-tunnels/cloudflared-parameters/origin-parameters/#notlsverify). 새로 설정한다면 인증서와 호스트 이름을 맞춰 검증을 켜 두는 편이 좋습니다.
 
-### Route the traffic
+### 트래픽을 터널로 보내기 {#route-the-traffic}
 
 ---
 
-Now assign a CNAME record that points traffic to your tunnel.
+이제 트래픽이 터널로 향하도록 CNAME 레코드를 연결합니다.
 
 ```bash
 cloudflared tunnel route dns <UUID or NAME> <your-domain>
 ```
 <!--adsense-->
-### Run the tunnel
+### 터널 실행하기 {#run-the-tunnel}
 
 ---
 
-Run the tunnel to see if it works
+터널을 실행하고 정상적으로 작동하는지 확인합니다.
 
 ```bash
 cloudflared tunnel run <UUID or NAME>
-# you can stop it by doing ctrl+c
+# Ctrl+C로 중지할 수 있습니다.
 ```
 
-If you want to run the tunnel as a service follow Cloudflare's guide [Run as a service on Linux · Cloudflare Zero Trust docs.](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/run-tunnel/as-a-service/linux/)
+터널을 서비스로 실행하려면 Cloudflare의 [Linux에서 서비스로 실행하기](https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/run-tunnel/as-a-service/linux/) 가이드를 참고하세요.
 
-## Running GHOST
+## Ghost 실행하기 {#running-ghost}
 
 ---
 
-If you added Ghost to systemd, all you have to do is start your service
+Ghost를 systemd에 등록했다면 서비스를 시작하기만 하면 됩니다.
 
 ```bash
-# The name of the service might be different so look for it in
+# 서비스 이름이 다르다면 아래 경로에서 확인하세요.
 # /etc/systemd/system/ or /lib/systemd/systemd/
-sudo systemctl start ghost_yourdomain  # you can also stop/disable/enable
-# or
-sudo service ghost_yourdomain start # you can also stop/disable/enable
+sudo systemctl start ghost_yourdomain  # stop, disable, enable도 사용할 수 있습니다.
+# 또는
+sudo service ghost_yourdomain start # stop, disable, enable도 사용할 수 있습니다.
 ```
 
-But if you want to run it and see if everything is working properly move to where you have installed it
+직접 실행하면서 정상적으로 작동하는지 확인하고 싶다면 Ghost를 설치한 폴더로 이동합니다.
 
 ```bash
 cd /var/www/yoursite
 ```
 
-And run ghost with :
+그다음 아래 명령어로 Ghost를 실행합니다.
 
 ```bash
 ghost run
 ```
 
-This will launch ghost in debug mode and you will be able to see where it fails. To end the process simply do `ctrl + c`.
+디버그 모드로 실행하면 어느 지점에서 문제가 발생하는지 확인할 수 있습니다. 종료하려면 `Ctrl + C`를 누르세요.
 
 <!--adsense-->
 
-### Known issues
+### 알려진 문제 {#known-issues}
 
 ---
 
-If you are running Ghost on an older PC its probably that at the moment you want to upload any image (profile picture or post image) Ghost will silently crash and this is probably because your CPU doesn't support `SSE4.2`.
+오래된 PC에서 Ghost를 실행할 때 프로필 사진이나 글에 넣을 이미지를 올리는 순간 아무런 메시지 없이 Ghost가 종료될 수 있습니다. 제 경우에는 CPU가 `SSE4.2`를 지원하는지부터 확인했습니다.
 
-This due to the `sharp` dropped support on older CPU that are running below `SSE4.2`
+당시 사용한 이미지 처리 라이브러리 `sharp`에서 `SSE4.2`를 지원하지 않는 구형 CPU가 문제가 될 수 있었기 때문입니다.
 
-So a Fix is disabling the `imageOptimization` to do this add the following to your `conf.production.json`
+제가 사용한 우회 방법은 `imageOptimization`을 끄는 것이었습니다. 운영 환경 설정 파일인 `config.production.json`에 아래 내용을 추가했습니다.
 
 ```json
   "imageOptimization": {
@@ -617,4 +620,4 @@ So a Fix is disabling the `imageOptimization` to do this add the following to yo
   }
 ```
 
-After doing you should be able to upload images to your site **BUT** since you disabled `imageOptimization` ghost is going to crash after you upload the `Publication cover` image so keep in mind that.
+이렇게 하니 사이트에 이미지를 올릴 수 있었습니다. **다만** `imageOptimization`을 끈 상태에서 `Publication cover` 이미지를 올리면 제 환경에서는 여전히 Ghost가 종료됐습니다. 이 점은 참고하세요.

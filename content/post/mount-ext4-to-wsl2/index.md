@@ -122,4 +122,6 @@ Once the correct partition is mounted, It'll be mounted in the following path
 ```
 and that's it now I can access the files of my Ubuntu instance without needing to restart the entire computer.
 
+Once the drive is mounted I can {{< post-link "backup-linux-permissions" "back up my Ubuntu folders without losing their permissions or ownership" >}} straight from WSL2.
+
 <!--adsense-->

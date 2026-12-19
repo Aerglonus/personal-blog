@@ -10,6 +10,9 @@ document.addEventListener('keydown', e => {
 })
 const theme = document.querySelector('#theme')
 const root = document.documentElement
+const labels = root.lang === 'ko'
+  ? { code: '코드', copy: '복사', copied: '복사됨', selected: '선택됨' }
+  : { code: 'Code', copy: 'Copy', copied: 'Copied!', selected: 'Selected' }
 function showTheme() {
   theme.textContent = root.dataset.theme === 'light' ? '☾' : '☼'
 }
@@ -25,18 +28,18 @@ for (const pre of document.querySelectorAll('.prose pre')) {
   const tools = document.createElement('div')
   tools.className = 'toolbar'
   const copy = document.createElement('button')
-  copy.textContent = 'Copy'
+  copy.textContent = labels.copy
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(pre.textContent)
-      copy.textContent = 'Copied!'
+      copy.textContent = labels.copied
     } catch {
       window.getSelection().selectAllChildren(pre)
-      copy.textContent = 'Selected'
+      copy.textContent = labels.selected
     }
-    setTimeout(() => copy.textContent = 'Copy', 2000)
+    setTimeout(() => copy.textContent = labels.copy, 2000)
   }
-  tools.append(pre.querySelector('code')?.dataset.lang || 'Code', copy)
+  tools.append(pre.querySelector('code')?.dataset.lang || labels.code, copy)
   pre.before(box)
   box.append(tools, pre)
 }

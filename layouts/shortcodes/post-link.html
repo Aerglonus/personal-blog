@@ -1,0 +1,7 @@
+{{- $path := printf "/post/%s" (.Get 0) -}}
+{{- $label := .Get 1 -}}
+{{- with or (.Page.Site.GetPage $path) ((index hugo.Sites 0).GetPage $path) -}}
+  <a href="{{ .RelPermalink }}">{{ $label }}</a>
+{{- else -}}
+  {{- $label -}}
+{{- end -}}

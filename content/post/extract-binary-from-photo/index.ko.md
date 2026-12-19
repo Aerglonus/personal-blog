@@ -1,8 +1,9 @@
 +++
 author = "Lonus"
-title = "Extracting the binary data from a photo"
+title = "사진에서 바이너리 데이터 추출하기"
+slug = "extracting-the-binary-data-from-a-photo"
 date = "2023-03-23"
-description = "Write up of how I solved the Glory of the Garden picoCTF challenge"
+description = "picoCTF 2021의 Glory of the Garden 문제를 풀면서 사진 파일에 숨겨진 플래그를 찾은 과정을 정리했습니다."
 tags = [
     "write-up",
     "ctfs",
@@ -22,9 +23,9 @@ aliases = ["extract-data"]
 image = "coding-hero.jpg"
 +++
 
-> This is just a write up on resolving picoCTF(2021) Glory of the Garden challenge.
+> picoCTF 2021의 Glory of the Garden 문제를 어떻게 풀었는지 정리한 글입니다.
 
-First I tried running **exiftool** which showed me the metadata of the photo where I noticed that the lines with the following:
+먼저 **exiftool**로 사진의 메타데이터를 살펴봤습니다. 그중에서 다음 몇 줄이 눈에 띄었습니다.
 
 ```shell
 Red Tone Reproduction Curve     : (Binary data 2060 bytes, use -b option to extract)
@@ -32,27 +33,27 @@ Green Tone Reproduction Curve   : (Binary data 2060 bytes, use -b option to extr
 Blue Tone Reproduction Curve    : (Binary data 2060 bytes, use -b option to extract)
 ```
 
-Meaning the photo has son binary data attached to it, now the question is
+사진 안에 바이너리 데이터가 들어 있다는 얘기네요. 그럼 이제 궁금한 건 하나죠.
 
-## How do I extract that data?
+## 이 데이터를 어떻게 꺼낼까? {#how-do-i-extract-that-data}
 
-After some digging on Youtube School I found various ways to do it
+유튜브를 좀 뒤져 보니 몇 가지 방법이 있었습니다.
 
-> The challenge hint it is about using a hex editor which it will help you extract the data. Using that method you will have to scroll and found the flag.
+> 문제의 힌트는 헥스 에디터를 써 보라는 겁니다. 이 방법으로도 데이터를 확인할 수 있지만 플래그를 찾으려면 직접 스크롤해 가며 찾아야 합니다.
 
-## Using **strings** command
+## **strings** 명령어 사용하기 {#using-strings-command}
 
-The first way and the most easy one is using **strings** command. Using this command it will show you only the ASCII representation of the strings inside the binary data of the image.
+첫 번째이자 가장 간단한 방법은 **strings**를 쓰는 겁니다. 이미지의 바이너리 데이터에서 화면에 표시할 수 있는 ASCII 문자열만 뽑아 볼 수 있습니다.
 
-> strings - print the sequences of printable characters in files
+> strings는 파일 안에서 출력 가능한 문자가 연속으로 나타나는 부분을 찾아 보여 줍니다.
 
-Command:
+실행한 명령어입니다.
 
 ```shell
 strings garden.jpg
 ```
 
-Output:
+결과는 다음과 같습니다.
 
 ```shell
 ....
@@ -88,22 +89,24 @@ Here is a flag "picoCTF{more_than_m33ts_the_3y3eBdBd2cc}"
 ```
 <!--adsense-->
 
-## Using **xxd** command
+## **xxd** 명령어 사용하기 {#using-xxd-command}
 
-The second way to do it will be using the **xxd** command. Using it will start dumping in to the shell all the hex data of the image including the flag.
+두 번째 방법은 **xxd**입니다. 실행하면 플래그를 포함한 이미지 파일의 데이터가 터미널에 16진수로 쭉 출력됩니다.
 
-> xxd creates a hex dump of a given file or standard input. It can also convert a hex dump back to
+`xxd`로 파일의 일부만 골라 볼 수도 있습니다. 예를 들어 {{< post-link "sync-audio-ffmpeg" "Wave64 헤더에 기록된 오디오 데이터 크기를 확인할 때" >}}는 몇 바이트만 읽으면 됩니다.
 
-    its original binary form.  Like uuencode(1) and uudecode(1) it allows the transmission  of  binary
-    data  in a `mail-safe' ASCII representation, but has the advantage of decoding to standard output. Moreover, it can be used to perform binary file patching.
+> xxd는 파일이나 표준 입력을 16진수 덤프로 만들고, 반대로 덤프를 원래의 바이너리 형식으로 되돌릴 수도 있습니다.
 
-Command:
+> uuencode(1), uudecode(1)처럼 바이너리 데이터를 이메일로 보내기 적합한 ASCII 형식으로 표현할 수 있고,
+> 디코딩한 결과를 표준 출력으로 보낼 수도 있습니다. 바이너리 파일의 일부를 수정할 때도 쓸 수 있어요.
+
+실행한 명령어입니다.
 
 ```shell
 xxd garden.jpg
 ```
 
-Output:
+결과는 다음과 같습니다.
 
 ```shell
 002304a0: a9e2 cfba bf51 5c75 a71b b6e3 7b1f 97cb  .....Q\u....{...
@@ -124,69 +127,69 @@ Output:
 00230590: 4264 3263 637d 220a                      Bd2cc}".
 ```
 
-And that's it !! got the flag but not stopping I kept looking around the internet and found some extra steps to make the output of the **strings** fancier, Like only printing the flag passing**tail** command to the pipeline or getting only the flag without the extra text passing the **cut** command or making a simple bash script to automate everything.
+이렇게 플래그를 찾았습니다! 그런데 여기서 끝내기엔 **strings**의 출력이 너무 길더군요. 조금 더 찾아보니 **tail**로 마지막 줄만 남기고 **cut**으로 그 안에서 플래그만 뽑을 수 있었습니다. 매번 긴 명령어를 입력하지 않도록 간단한 Bash 스크립트도 만들어 봤습니다.
 
-## Extra steps:
+## 한 걸음 더 {#extra-steps}
 
-### Passing the **tail** command to the pipeline
+### 파이프라인에 **tail** 추가하기 {#passing-the-tail-command-to-the-pipeline}
 
-`What does the tail command do?`
+`tail은 무슨 일을 할까요?`
 
-> tail - Print the last 10 lines of each FILE to standard output. With more than one FILE, precede each with a header giving the file name.
+> tail은 기본적으로 각 파일의 마지막 10줄을 표준 출력으로 보냅니다. 파일을 여러 개 지정하면 각 결과 앞에 파일 이름을 표시합니다.
 
        -n, --lines=[+]NUM
-              output the last NUM lines, instead of the last 10; or use -n +NUM to output  starting  with
-              line NUM
+              기본 10줄 대신 마지막 NUM줄을 출력합니다.
+              -n +NUM을 쓰면 NUM번째 줄부터 출력합니다.
 
-Since the flag is on the last line of the data I passed the following to the pipeline
+플래그가 마지막 줄에 있으니 파이프라인에 아래 명령어를 추가했습니다.
 
 ```shell
 tail -n 1
 ```
 
-Now the **strings** command should look like this:
+그러면 **strings**로 시작하는 전체 명령어는 이렇게 됩니다.
 
 ```shell
 strings garden.jpg | tail -n 1
 ```
 
-and the Output:
+실행 결과입니다.
 
 ```shell
 Here is a flag "picoCTF{more_than_m33ts_the_3y3eBdBd2cc}"
 ```
 
-### Passing the **cut** command to the pipeline
+### 파이프라인에 **cut** 추가하기 {#passing-the-cut-command-to-the-pipeline}
 
-`What does the cut command do?`
+`cut은 무슨 일을 할까요?`
 
-> cut - remove sections from each line of files
-> Print selected parts of lines from each FILE to standard output. - d, --delimiter=DELIM
+> cut은 파일의 각 줄에서 원하는 부분만 골라냅니다.
+> 각 파일에서 선택한 부분을 표준 출력으로 보냅니다. 아래는 이번에 쓸 옵션입니다.
 
-    			use DELIM instead of TAB for field delimiter
-    	- f, --fields=LIST
-    			 select only these fields; also print any line that contains no delimiter character, unless the -s option is specified
+    -d, --delimiter=DELIM   탭 대신 DELIM을 필드 구분자로 사용합니다.
+    -f, --fields=LIST       목록에 지정한 필드만 출력합니다.
+                            -s를 쓰지 않으면 구분자가 없는 줄도 출력합니다.
 
-So as you can see the entire string has **"Here is a flag"** and the flag is surrounded by **""** so using the **-d** and **-f** come in handy to tell the command what part of the string I want so by passing **-d** flag like this:
+출력된 줄에는 **Here is a flag**라는 문구가 붙어 있고 플래그는 큰따옴표로 둘러싸여 있습니다. 이때 **-d**로 어디서 나눌지 정하고 **-f**로 어느 부분을 가져올지 고르면 됩니다. 먼저 **-d**만 지정해 볼게요.
 
 ```shell
 -d '"'
 ```
 
-this way the **cut** command it'll be set **(")** as the delimiter to split the string into fields, the double quotes is used to separate and distinguish one section of text from another within a larger body of text and the way **cut -d** works the **-f** flags needs to be specified or else will throw this error:
+이제 **cut**은 큰따옴표를 만날 때마다 문자열을 필드로 나눕니다. 그런데 **-d**로 구분자만 지정하고 **-f**로 필드를 고르지 않으면 아래와 같은 오류가 납니다.
 
 ```shel
 cut: you must specify a list of bytes, characters, or fields
 ```
 
-So the way to do this is finding on what field is the flag **cut** works kind of like this:
+그러면 플래그가 몇 번째 필드인지부터 알아봐야겠죠. **cut**이 문자열을 나누는 방식을 살펴봅시다.
 
 ```shell
 Here is the Flag  "picoCTF{more_than_m33ts_the_3y3eBdBd2cc}"
 |______1________| |___________________2____________________|
 ```
 
-When **cut** processes the input string, it splits it into fields based on the delimiter. In the case of the string **Here is the Flag "picoCTF{more_than_m33ts_the_3y3eBdBd2cc}"**, the delimiter (") occurs twice in the string, so cut splits it into three fields:
+**Here is the Flag "picoCTF{more_than_m33ts_the_3y3eBdBd2cc}"** 안에는 구분자인 큰따옴표가 두 번 나옵니다. 그래서 **cut**은 이 줄을 세 필드로 나눕니다.
 
 ```
 1. `Here is the flag`
@@ -194,34 +197,34 @@ When **cut** processes the input string, it splits it into fields based on the d
 3. empty field
 ```
 
-After **cut** has split the input string into fields, you can use the **-f** option to specify which fields you want to keep. In this case, we want to keep the second field, which contains the flag. So we use the **-f 2** option to tell **cut** to keep only the second field.
+이제 **-f**로 남길 필드를 고르면 됩니다. 플래그가 두 번째 필드에 있으니 **-f 2**를 사용합니다.
 
-So, the **-d '"'** option is not removing the double quotes from the fields. Rather, it is specifying the character that should be used as the delimiter to separate the input string into fields. The full command should look like this now:
+여기서 `-d '"'`의 역할은 큰따옴표를 필드 구분자로 지정하는 겁니다. 두 번째 필드만 꺼내면 양쪽 큰따옴표는 자연스럽게 빠집니다.
 
-Command:
+최종 명령어입니다.
 
 ```bash
 strings garden.jpg | tail -n 1 | cut -d '"' -f2
 ```
 
-Output:
+실행 결과입니다.
 
 ```bash
 picoCTF{more_than_m33ts_the_3y3eBdBd2cc}
 ```
 
-And to automate all this I just pasted the command into a bash file so instead of writing all that line all I have to do is run the file and pass the name of the photo.
-So as for the file just create an **.sh** file and paste the code but instead of specifying the photo name I change for a positional parameter so it can be run this way:
+매번 이 긴 명령어를 입력하기 귀찮아서 Bash 파일에 넣었습니다. 이제 스크립트를 실행할 때 사진 이름만 넘겨주면 됩니다.
+**.sh** 파일을 만들고 명령어에서 사진 이름이 들어갈 자리를 위치 매개변수로 바꾸면 아래처럼 실행할 수 있습니다.
 
 ```bash
 ./<filename>.sh garden.jpg
 ```
 
-So the modified command looks like this:
+수정한 스크립트는 이렇게 생겼습니다.
 
 ```bash
 #!/bin/bash
 strings "$1" | tail -n 1 | cut -d '"' -f2
 ```
 
-In this updated command, **$1** is a positional parameter that refers to the first argument passed to the script when it is executed. So, if you execute the script with the command **./bashfile.sh garden.jpg,** then **$1** will be replaced with **garden.jpg** in the script. This allows you to run the script with different image file names without having to edit the script itself.
+여기서 **$1**은 스크립트를 실행할 때 넘긴 첫 번째 인수입니다. 예를 들어 **./bashfile.sh garden.jpg**를 실행하면 **$1** 자리에 **garden.jpg**가 들어갑니다. 다른 사진을 검사할 때도 스크립트를 고칠 필요 없이 파일 이름만 바꾸면 됩니다.

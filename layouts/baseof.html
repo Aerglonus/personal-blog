@@ -1,15 +1,17 @@
 <!doctype html>
+{{ $ko := eq site.Language.Lang "ko" }}
+{{ $title := partial "page-title.html" . }}
 <html lang="{{ site.Language.Lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ if not .IsHome }}{{ .Title }} · {{ end }}{{ site.Title }}</title>
+<title>{{ if not .IsHome }}{{ $title }} · {{ end }}{{ site.Title }}</title>
 <meta name="description" content="{{ .Description | default site.Params.description }}">
 <link rel="canonical" href="{{ .Permalink }}">
 {{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">{{ end }}
 <link rel="alternate" type="application/rss+xml" href="{{ site.Home.Permalink }}index.xml">
 <link rel="icon" href="/favicon.png">
-<meta property="og:title" content="{{ if .IsHome }}Lonus{{ else }}{{ .Title }}{{ end }}">
+<meta property="og:title" content="{{ if .IsHome }}Lonus{{ else }}{{ $title }}{{ end }}">
 <meta property="og:url" content="{{ .Permalink }}">
 {{ with partial "cover.html" . }}<meta property="og:image" content="{{ . | absURL }}">{{ end }}
 {{ with resources.Get "blog.css" | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}">{{ end }}
@@ -18,20 +20,19 @@
 {{ if and hugo.IsProduction (eq site.BaseURL "https://lonusu.com/") }}{{ partial "google_analytics.html" . }}{{ end }}
 </head>
 <body>
-{{ $ko := eq site.Language.Lang "ko" }}
 <header>
 <a class="signature" href="{{ site.Home.RelPermalink }}"><img src="/art/signature.webp" alt="Lonus" width="128" height="48"></a>
 <nav id="nav">
 <a {{ if or .IsHome (eq .Section "post") }}class="active"{{ end }} href="{{ site.Home.RelPermalink }}">{{ cond $ko "글" "Posts" }}</a>
 {{ range slice "about" "archives" "links" }}
 {{ $p := site.GetPage (printf "/page/%s" .) }}
-<a href="{{ $p.RelPermalink }}" {{ if eq $.RelPermalink $p.RelPermalink }}aria-current="page"{{ end }}>{{ if $ko }}{{ index (dict "about" "소개" "archives" "보관함" "links" "링크") . }}{{ else }}{{ cond (eq . "archives") "Archive" $p.Title }}{{ end }}</a>
+<a href="{{ $p.RelPermalink }}" {{ if eq $.RelPermalink $p.RelPermalink }}aria-current="page"{{ end }}>{{ cond (and (not $ko) (eq . "archives")) "Archive" $p.Title }}</a>
 {{ end }}
 <span class="langs">{{ range .AllTranslations }}<a href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" {{ if eq .Lang $.Lang }}aria-current="page"{{ end }}>{{ cond (eq .Lang "en") "EN" "한국어" }}</a>{{ end }}</span>
-<button id="theme" aria-label="Toggle color theme">☼</button>
+<button id="theme" aria-label="{{ cond $ko "색상 테마 전환" "Toggle color theme" }}">☼</button>
 </nav>
-<a class="search" aria-label="Search" href="{{ "search/" | relLangURL }}"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg></a>
-<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Menu">☰</button>
+<a class="search" aria-label="{{ cond $ko "검색" "Search" }}" href="{{ "search/" | relLangURL }}"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg></a>
+<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="{{ cond $ko "메뉴" "Menu" }}">☰</button>
 </header>
 <main>{{ block "main" . }}{{ end }}</main>
 <footer>© 2021–{{ now.Year }} Lonus · <a href="{{ "index.xml" | relLangURL }}">RSS</a></footer>

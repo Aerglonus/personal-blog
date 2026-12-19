@@ -1,4 +1,5 @@
 {{ define "main" }}<h1>{{ .Title }}</h1>
-<input type="search" id="query" aria-label="Search" placeholder="Search posts…" autofocus>
-<p role="status" hidden id="empty">No results</p>
+{{ $ko := eq .Lang "ko" }}
+<input type="search" id="query" aria-label="{{ cond $ko "글 검색" "Search" }}" placeholder="{{ cond $ko "글 검색…" "Search posts…" }}" autofocus>
+<p role="status" hidden id="empty">{{ cond $ko "검색 결과가 없습니다." "No results" }}</p>
 {{ range where site.RegularPages "Section" "post" }}{{ partial "row.html" . }}{{ end }}{{ end }}
