@@ -1,21 +1,8 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+Report vulnerabilities affecting the current site or deployment pipeline
+through [GitHub private vulnerability reporting](https://github.com/Aerglonus/personal-blog/security/advisories/new).
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
-
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
-
-## Reporting a Vulnerability
-
-Use this section to tell people how to report a vulnerability.
-
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Include the affected URL or commit, impact, reproduction steps and redacted
+evidence. Keep sensitive details out of public issues and pull requests.
+Never include live credentials. Revoke exposed credentials with their issuer.

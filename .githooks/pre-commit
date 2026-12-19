@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -eu
+while IFS= read -r -d '' path; do
+  case "$path" in
+    public/*|resources/_gen/*|.hugo_build.lock|.wrangler/*|.env|.env.*|*/.env|*/.env.*|*.key|*.p12)
+      echo "Refusing staged generated or sensitive file: $path" >&2
+      exit 1 ;;
+  esac
+  if git grep --cached -IqE -e '-----BEGIN ([A-Z0-9 ]+ )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}|AKIA[A-Z0-9]{16}' -- ":(literal)$path"; then
+    echo "Possible credential in $path. Inspect the staged content." >&2
+    exit 1
+  else
+    status=$?
+    if [ "$status" -ne 1 ]; then exit "$status"; fi
+  fi
+done < <(git diff --cached --name-only -z --diff-filter=ACMRT)
+if git diff --cached --diff-filter=DMR -U0 -- 'content/post/*.md' | grep -Ei '^[-+](title|slug|aliases|url)[[:space:]]*[:=]|^deleted file mode|^rename from' >/dev/null; then
+  echo "Review published post paths, aliases and Utterances threads before pushing." >&2
+fi

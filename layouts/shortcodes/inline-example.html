@@ -1,0 +1,9 @@
+{{- $kind := .Get 0 -}}
+{{- $text := .Get 1 -}}
+{{- if eq $kind "abbr" -}}<abbr title="{{ .Get 2 }}">{{ $text }}</abbr>
+{{- else if eq $kind "sub" -}}<sub>{{ $text }}</sub>
+{{- else if eq $kind "sup" -}}<sup>{{ $text }}</sup>
+{{- else if eq $kind "kbd" -}}<kbd>{{ $text }}</kbd>
+{{- else if eq $kind "mark" -}}<mark>{{ $text }}</mark>
+{{- else -}}{{ errorf "Unknown inline example %q at %s" $kind .Position }}
+{{- end -}}
