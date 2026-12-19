@@ -4,10 +4,9 @@ title = "OBS Split Audio Guide"
 date = "2022-06-11"
 description = "Sample article to teach you how to split OBS audio sources."
 tags = [
-    "markdown",
-    "css",
-    "html",
-    "themes",
+    "obs",
+    "audio",
+    "win-capture-audio",
 ]
 categories = [
     "Guide",

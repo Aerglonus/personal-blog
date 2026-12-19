@@ -47,7 +47,8 @@ if (query) {
   function filter() {
     const term = query.value.trim().toLowerCase()
     for (const row of rows) {
-      row.hidden = !(row.textContent + (index.get(row.pathname) || '')).toLowerCase().includes(term)
+      const path = row.querySelector('h3 a').pathname
+      row.hidden = !(row.textContent + (index.get(path) || '')).toLowerCase().includes(term)
     }
     document.querySelector('#empty').hidden = rows.some(row => !row.hidden)
   }

@@ -1,10 +1,20 @@
 {{ $cover := partial "cover.html" . }}
 {{ $name := path.Base .File.Dir }}
 {{ $topic := index (dict "extract-binary-from-photo" "picoCTF" "ghost-and-cloudflare" "Self-hosting" "obs-split-audio" "Streaming") $name }}
-<a class="row" href="{{ .RelPermalink }}">
+<div class="row">
 <div>
-<div class="meta">{{ .Date.Format "Jan 2, 2006" }}{{ with $topic }} · {{ . }}{{ else }}{{ with .Params.categories }} · {{ index . 0 }}{{ end }}{{ end }}</div>
-<h3>{{ .Title }}</h3>
+<div class="meta">
+<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "Jan 2, 2006" }}</time>
+{{ with .GetTerms "categories" }}
+  {{ $label := $topic | default (index $.Params.categories 0) }}
+  {{ range . }}
+    {{ if eq (lower .Data.Term) (lower $label) }} · <a href="{{ .RelPermalink }}">{{ $label }}</a>{{ end }}
+  {{ end }}
+{{ end }}
+{{ with .GetTerms "tags" }} · {{ range . }}<a href="{{ .RelPermalink }}">#{{ .Data.Term }}</a> {{ end }}{{ end }}
+</div>
+<h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
 <p>{{ .Description }}</p>
 </div>
-{{ if $cover }}<img loading="lazy" src="{{ if eq $name "extract-binary-from-photo" }}/art/garden.webp{{ else }}{{ $cover }}{{ end }}" alt="">{{ end }}</a>
+{{ if $cover }}<img loading="lazy" src="{{ if eq $name "extract-binary-from-photo" }}/art/garden.webp{{ else }}{{ $cover }}{{ end }}" alt="">{{ end }}
+</div>
