@@ -5,7 +5,7 @@
 *{box-sizing:border-box}
 body{margin:auto;width:min(86%,1120px);background:var(--bg);color:var(--text);font:1.12rem/1.55 Body,sans-serif;overflow-wrap:anywhere}
 a,button{color:var(--purple);text-decoration:none}
-a:hover,button:hover,.row:hover h3{color:var(--purple);text-decoration:underline;text-underline-offset:4px}
+a:hover,button:hover{color:var(--purple);text-decoration:underline;text-underline-offset:4px}
 button{cursor:pointer;border:none;background:none;color:inherit;font:inherit;padding:0}
 img{display:block;max-width:100%;height:auto}
 svg{width:1.3em;height:1.3em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -16,7 +16,8 @@ h2{font-size:clamp(1.65rem,2.8vw,2.3rem)}
 h3{font-size:clamp(1.25rem,2.1vw,1.72rem);margin:.25em 0}
 header,#nav,.langs,.social,.intro,.section-title,.byline,.row{display:flex;align-items:center}
 header{position:relative;min-height:64px;border-bottom:1px solid var(--line);gap:1.5rem;margin-bottom:1.3rem}
-header a,.social a,.row{color:inherit}
+header a,.social a,.row h3 a{color:inherit}
+.row h3 a:hover{color:var(--purple)}
 .signature{margin-right:auto}
 .signature img{width:110px;filter:contrast(1.22);mix-blend-mode:screen}
 [data-theme=light] .signature img{filter:contrast(1.22) invert(1) hue-rotate(180deg);mix-blend-mode:multiply}
@@ -38,9 +39,10 @@ header a,.social a,.row{color:inherit}
 .section-title,.row{justify-content:space-between}
 .section-title{margin-bottom:1rem}
 .section-title span,.prose h2{text-decoration:underline wavy var(--purple) 3px;text-underline-offset:9px}
-.row{gap:4%;padding:1.1rem 0}
+.row{position:relative;isolation:isolate;gap:4%;padding:1.1rem 0}
 .row+.row{border-top:1px solid var(--line)}
-.row:hover{text-decoration:none}
+.row h3 a::after{content:"";position:absolute;inset:0}
+.row .meta a{position:relative;z-index:1;display:inline-block;max-width:100%}
 .row img{width:22%;flex:none;aspect-ratio:1.94;object-fit:cover;border-radius:14px}
 .meta{font: .93rem/1.5 Consolas,monospace;color:var(--purple)}
 footer{border-top:1px solid var(--line);padding:1.5rem 0;font-size:.9rem;margin-top:3rem;color:var(--soft)}

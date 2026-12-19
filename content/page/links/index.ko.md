@@ -1,37 +1,20 @@
 ---
-title: Links
-links:
-  - title: GitHub
-    description: GitHub is the world's largest software development platform.
-    website: https://github.com
-    image: https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
-  - title: TypeScript
-    description: TypeScript is a typed superset of JavaScript that compiles to plain JavaScript.
-    website: https://www.typescriptlang.org
-    image: ts-logo-128.jpg
-# menu:
-#     main:
-#         weight: -50
-#         params:
-#             icon: link
-
+title: 링크
+slug: links
+description: 로누스의 소셜 계정, 프로젝트, 블로그 피드입니다.
 comments: false
 ---
 
-To use this feature, add `links` section to frontmatter.
+## 소셜 계정
 
-This page's frontmatter:
+- [GitHub · @Aerglonus](https://github.com/Aerglonus)
+- [Instagram · @aelonus](https://www.instagram.com/aelonus/)
+- [X · @Aerglonus](https://x.com/Aerglonus)
+- [Twitch · lonusu](https://www.twitch.tv/lonusu)
 
-```yaml
-links:
-  - title: GitHub
-    description: GitHub is the world's largest software development platform.
-    website: https://github.com
-    image: https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
-  - title: TypeScript
-    description: TypeScript is a typed superset of JavaScript that compiles to plain JavaScript.
-    website: https://www.typescriptlang.org
-    image: ts-logo-128.jpg
-```
+## 프로젝트
 
-`image` field accepts both local and external images.
+- [Evensufy](https://github.com/hatsalsa/Evensufy)는 트위치 스트리머가 방송을 시작하면 알림을 보냅니다.
+- [TFT Player Tracker Bot](https://github.com/hatsalsa/TFT-Player-Tracker-Bot)은 전략적 팀 전투 플레이어가 목표 랭크에 도달하면 소식을 올립니다.
+
+[RSS로 블로그 구독하기](/ko/index.xml)

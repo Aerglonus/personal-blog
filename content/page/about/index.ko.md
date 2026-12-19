@@ -1,34 +1,19 @@
 ---
-title: About
-description: Hugo, the world's fastest framework for building websites
+title: 소개
+slug: about
+description: 로누스가 리눅스, 셀프 호스팅, 스트리밍, CTF 문제 풀이에 관해 기록하는 블로그입니다.
 date: '2019-02-28'
-aliases:
-  - about-us
-  - about-hugo
-  - contact
+aliases: [about-us, about-hugo, contact]
 license: CC BY-NC-ND
-lastmod: '2020-10-09'
-# menu:
-#     main:
-#         weight: -90
-#         params:
-#             icon: user
+lastmod: '2026-12-18'
 ---
 
-Written in Go, Hugo is an open source static site generator available under the [Apache Licence 2.0.](https://github.com/gohugoio/hugo/blob/master/LICENSE) Hugo supports TOML, YAML and JSON data file types, Markdown and HTML content files and uses shortcodes to add rich content. Other notable features are taxonomies, multilingual mode, image processing, custom output formats, HTML/CSS/JS minification and support for Sass SCSS workflows.
+안녕하세요, 케일럽 콘트레라스(Caleb Contreras)입니다. 여기서는 **로누스(Lonus)**, [GitHub](https://github.com/Aerglonus)에서는 **Aerglonus**라는 이름을 씁니다.
 
-Hugo makes use of a variety of open source projects including:
+Python과 JavaScript로 직접 쓸 도구를 만드는 걸 좋아합니다. 특히 좋아하는 트위치 스트리머의 방송 시작 알림을 받거나 전략적 팀 전투 플레이어의 랭크 변화를 추적하는 일에 관심이 많습니다.
 
-* https://github.com/yuin/goldmark
-* https://github.com/alecthomas/chroma
-* https://github.com/muesli/smartcrop
-* https://github.com/spf13/cobra
-* https://github.com/spf13/viper
+## 이 블로그에 대해
 
-Hugo is ideal for blogs, corporate websites, creative portfolios, online magazines, single page applications or even a website with thousands of pages.
+나중에 다시 필요할 때 찾아볼 수 있도록 [WSL2에 EXT4 드라이브를 마운트하는 방법]({{< relref "/post/mount-ext4-to-wsl2" >}})이나 [OBS에서 오디오 소스를 분리하는 방법]({{< relref "/post/obs-split-audio" >}})을 기록합니다. [사진에 숨겨진 플래그 찾기]({{< relref "/post/extract-binary-from-photo" >}}) 같은 CTF 문제 풀이도 올립니다.
 
-Hugo is for people who want to hand code their own website without worrying about setting up complicated runtimes, dependencies and databases.
-
-Websites built with Hugo are extremelly fast, secure and can be deployed anywhere including, AWS, GitHub Pages, Heroku, Netlify and any other hosting provider.
-
-Learn more and contribute on [GitHub](https://github.com/gohugoio).
+글은 Markdown으로 쓰고 사이트는 Hugo로 만듭니다. [보관함](/ko/archives/)에서 지난 글을, [링크 페이지](/ko/links/)에서 제 다른 계정과 프로젝트를 볼 수 있습니다.

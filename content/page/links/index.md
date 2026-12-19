@@ -1,37 +1,19 @@
 ---
 title: Links
-links:
-  - title: GitHub
-    description: GitHub is the world's largest software development platform.
-    website: https://github.com
-    image: https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
-  - title: TypeScript
-    description: TypeScript is a typed superset of JavaScript that compiles to plain JavaScript.
-    website: https://www.typescriptlang.org
-    image: ts-logo-128.jpg
-# menu:
-#     main:
-#         weight: -50
-#         params:
-#             icon: link
-
+description: My social profiles, projects, and blog feed.
 comments: false
 ---
 
-To use this feature, add `links` section to frontmatter.
+## Find me online
 
-This page's frontmatter:
+- [GitHub · @Aerglonus](https://github.com/Aerglonus)
+- [Instagram · @aelonus](https://www.instagram.com/aelonus/)
+- [X · @Aerglonus](https://x.com/Aerglonus)
+- [Twitch · lonusu](https://www.twitch.tv/lonusu)
 
-```yaml
-links:
-  - title: GitHub
-    description: GitHub is the world's largest software development platform.
-    website: https://github.com
-    image: https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png
-  - title: TypeScript
-    description: TypeScript is a typed superset of JavaScript that compiles to plain JavaScript.
-    website: https://www.typescriptlang.org
-    image: ts-logo-128.jpg
-```
+## Projects
 
-`image` field accepts both local and external images.
+- [Evensufy](https://github.com/hatsalsa/Evensufy) sends a notification when a Twitch streamer goes live.
+- [TFT Player Tracker Bot](https://github.com/hatsalsa/TFT-Player-Tracker-Bot) posts an update when a Teamfight Tactics player reaches a target rank.
+
+[Subscribe to the blog via RSS](/index.xml)
