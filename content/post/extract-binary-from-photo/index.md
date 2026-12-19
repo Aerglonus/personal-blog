@@ -92,6 +92,8 @@ Here is a flag "picoCTF{more_than_m33ts_the_3y3eBdBd2cc}"
 
 The second way to do it will be using the **xxd** command. Using it will start dumping in to the shell all the hex data of the image including the flag.
 
+You can also use `xxd` to look at just a few bytes of a file, like when {{< post-link "sync-audio-ffmpeg" "checking the size of the audio data in a Wave64 header" >}}.
+
 > xxd creates a hex dump of a given file or standard input. It can also convert a hex dump back to
 
     its original binary form.  Like uuencode(1) and uudecode(1) it allows the transmission  of  binary

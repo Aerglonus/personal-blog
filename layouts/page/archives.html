@@ -1,4 +1,5 @@
 {{ define "main" }}<article><h1>{{ .Title }}</h1>
-{{ range (where site.RegularPages "Section" "post").GroupByDate "2006" }}<h2 id="{{ .Key }}">{{ .Key }}</h2>
-{{ range .Pages }}<p><span class="meta">{{ .Date.Format "Jan 02" }}</span> · <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}
-{{ end }}<a href="{{ "categories/" | relLangURL }}">Categories</a> · <a href="{{ "tags/" | relLangURL }}">Tags</a></article>{{ end }}
+{{ $ko := eq .Lang "ko" }}
+{{ range (where site.RegularPages "Section" "post").GroupByDate "2006" }}<h2 id="{{ .Key }}">{{ .Key }}{{ if $ko }}년{{ end }}</h2>
+{{ range .Pages }}<p><span class="meta">{{ .Date.Format (cond $ko "1월 2일" "Jan 02") }}</span> · <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}
+{{ end }}<a href="{{ "categories/" | relLangURL }}">{{ cond $ko "카테고리" "Categories" }}</a> · <a href="{{ "tags/" | relLangURL }}">{{ cond $ko "태그" "Tags" }}</a></article>{{ end }}

@@ -1,1 +1,5 @@
-<aside class="notice"><strong>{{ .Get 0 | title }}</strong> {{ .Inner | markdownify }}</aside>
+{{- $label := .Get 0 | title -}}
+{{- if eq .Page.Lang "ko" -}}
+  {{- $label = index (dict "warning" "주의" "note" "참고") (.Get 0) | default $label -}}
+{{- end -}}
+<aside class="notice"><strong>{{ $label }}</strong> {{ .Inner | markdownify }}</aside>

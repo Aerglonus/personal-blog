@@ -98,4 +98,6 @@ See how we have multiple numbers and check boxes in `Tracks`. Remember that by d
 
 Now from now on your vods should not record any music source.
 
+If you're pairing a separate audio track with a different version of a video later on, check the frame rates. You might need to {{< post-link "sync-audio-ffmpeg" "adjust the audio speed with FFmpeg" >}} if one version runs at 23.976 fps and the other at 24 fps.
+
 <!--adsense-->

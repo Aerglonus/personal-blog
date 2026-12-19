@@ -1,1 +1,5 @@
-{{ define "main" }}<article><h1>404</h1><a href="{{ site.Home.RelPermalink }}">← All posts</a></article>{{ end }}
+{{ define "main" }}
+{{ $ko := eq .Lang "ko" }}
+<article><h1>404{{ if $ko }} · {{ partial "page-title.html" . }}{{ end }}</h1>
+<a href="{{ site.Home.RelPermalink }}">← {{ cond $ko "모든 글" "All posts" }}</a></article>
+{{ end }}

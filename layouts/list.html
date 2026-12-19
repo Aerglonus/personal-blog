@@ -1,1 +1,10 @@
-{{ define "main" }}<h1>{{ .Title }}</h1>{{ range .Pages }}{{ if and .IsPage (eq .Section "post") }}{{ partial "row.html" . }}{{ else }}<p><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></p>{{ end }}{{ end }}{{ end }}
+{{ define "main" }}
+<h1>{{ partial "page-title.html" . }}</h1>
+{{ range .Pages }}
+  {{ if and .IsPage (eq .Section "post") }}
+    {{ partial "row.html" . }}
+  {{ else }}
+    <p><a href="{{ .RelPermalink }}">{{ if eq .Lang "ko" }}{{ partial "page-title.html" . }}{{ else }}{{ .LinkTitle }}{{ end }}</a></p>
+  {{ end }}
+{{ end }}
+{{ end }}

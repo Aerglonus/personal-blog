@@ -1,0 +1,38 @@
+"404": 페이지를 찾을 수 없습니다
+page: 페이지
+post: 모든 글
+categories: 카테고리
+tags: 태그
+audio: 오디오
+bash: Bash
+capture-the-flag: 플래그 찾기
+challenges: 문제 풀이
+cloudflare: Cloudflare
+cms: CMS
+css: CSS
+ctfs: CTF
+docker: Docker
+ffmpeg: FFmpeg
+ffprobe: FFprobe
+ghost: Ghost
+guide: 가이드
+hacking: 해킹
+html: HTML
+linux: 리눅스
+markdown: 마크다운
+obs: OBS
+picoctf: picoCTF
+rsync: rsync
+self-hosted: 셀프 호스팅
+self-hosting: 셀프 호스팅
+ssh: SSH
+streaming: 스트리밍
+syntax: 문법
+tar: tar
+test: 테스트
+themes: 테마
+ubuntu: 우분투
+win-capture-audio: win-capture-audio
+windows: Windows
+write-up: 풀이 과정
+wsl2: WSL2
