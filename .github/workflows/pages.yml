@@ -23,7 +23,8 @@ jobs:
           # Only trust the Cloudflare Workers and Pages GitHub App.
           for attempt in {1..60}; do
             run=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
-              --jq '[.check_runs[] | select(.app.id == 85455 and .name == "Cloudflare Pages")] | max_by(.id)')
+              | jq -c '[.check_runs[] | select(.app.id == 85455 and .name == "Cloudflare Pages")] | max_by(.id)')
+            echo "Pages check: $(jq -r '.status // "waiting"' <<< "$run")"
             case "$(jq -r '.conclusion' <<< "$run")" in
               success)
                 url=https://lonusu.com/
