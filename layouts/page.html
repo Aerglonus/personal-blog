@@ -1,0 +1,27 @@
+{{ define "main" }}
+{{ $post := eq .Section "post" }}
+{{ $ko := eq .Lang "ko" }}
+<article>
+<a class="meta" href="{{ site.Home.RelPermalink }}">← {{ cond $ko "모든 글" "All posts" }}</a>
+<h1>{{ .Title }}</h1>
+{{ if $post }}
+<div class="byline"><img src="/art/avatar.webp" alt="" width="36" height="36"><b>{{ .Params.author | default "Lonus" }}</b>
+<span class="meta">{{ .Date.Format "Jan 2, 2006" }} · {{ .ReadingTime }} {{ cond $ko "분" "min read" }}</span></div>
+{{ with partial "cover.html" . }}<picture>
+{{ if eq . "/art/extract-binary-from-photo.webp" }}<source media="(max-width:700px)" srcset="/art/garden.webp">{{ end }}
+<img class="cover" alt="" src="{{ . }}"></picture>{{ end }}
+{{ if gt (len .Fragments.Headings) 2 }}<details><summary>{{ cond $ko "목차" "Table of contents" }}</summary>{{ .TableOfContents }}</details>{{ end }}
+{{ end }}
+<div class="prose">{{ .Content }}</div>
+{{ range .Params.links }}<p><a href="{{ .website }}">{{ .title }}</a> — {{ .description }}</p>{{ end }}
+{{ if $post }}
+<p>{{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .LinkTitle }}</a> {{ end }}</p>
+<small>Licensed under CC BY-NC-SA 4.0</small>
+{{ if and hugo.IsProduction (eq site.BaseURL "https://lonusu.com/") }}
+{{ if strings.Contains .RawContent "<!--adsense-->" }}
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.Params.adsense }}" crossorigin="anonymous"></script>
+<ins class="adsbygoogle" style="display:block" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="{{ site.Params.adsense }}" data-ad-slot="{{ site.Params.slot }}"></ins>
+<script>(window.adsbygoogle=window.adsbygoogle||[]).push({})</script>{{ end }}
+<script src="https://utteranc.es/client.js" repo="{{ site.Params.comments }}" issue-term="pathname" label="Comment" theme="preferred-color-scheme" crossorigin="anonymous" async></script>
+{{ end }}{{ end }}
+</article>{{ end }}

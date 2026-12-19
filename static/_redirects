@@ -1,0 +1,8 @@
+/page/1/ / 301
+/ko/page/1/ /ko/ 301
+/post/page/1/ /post/ 301
+/ko/post/page/1/ /ko/post/ 301
+/tags/:term/page/1/ /tags/:term/ 301
+/categories/:term/page/1/ /categories/:term/ 301
+/ko/tags/:term/page/1/ /ko/tags/:term/ 301
+/ko/categories/:term/page/1/ /ko/categories/:term/ 301

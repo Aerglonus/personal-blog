@@ -1,0 +1,4 @@
+{{ define "main" }}<article><h1>{{ .Title }}</h1>
+{{ range (where site.RegularPages "Section" "post").GroupByDate "2006" }}<h2 id="{{ .Key }}">{{ .Key }}</h2>
+{{ range .Pages }}<p><span class="meta">{{ .Date.Format "Jan 02" }}</span> · <a href="{{ .RelPermalink }}">{{ .Title }}</a></p>{{ end }}
+{{ end }}<a href="{{ "categories/" | relLangURL }}">Categories</a> · <a href="{{ "tags/" | relLangURL }}">Tags</a></article>{{ end }}

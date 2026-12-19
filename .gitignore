@@ -1,3 +1,10 @@
 .env
-.env.build
-.vercel
+.env.*
+.vercel/
+.wrangler/
+/public/
+/resources/_gen/
+.hugo_build.lock
+*:Zone.Identifier
+/themes/PaperMod/
+/themes/hugo-notice/

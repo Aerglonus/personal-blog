@@ -1,0 +1,4 @@
+{{ define "main" }}<h1>{{ .Title }}</h1>
+<input type="search" id="query" aria-label="Search" placeholder="Search posts…" autofocus>
+<p role="status" hidden id="empty">No results</p>
+{{ range where site.RegularPages "Section" "post" }}{{ partial "row.html" . }}{{ end }}{{ end }}

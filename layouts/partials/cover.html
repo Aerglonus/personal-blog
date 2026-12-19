@@ -1,0 +1,10 @@
+{{- $url := "" -}}
+{{- if and .IsPage (eq .Section "post") -}}
+  {{- $path := printf "art/%s.webp" (path.Base .File.Dir) -}}
+  {{- if fileExists (printf "static/%s" $path) -}}
+    {{- $url = relURL $path -}}
+  {{- else -}}
+    {{- with .Params.image }}{{ with $.Resources.Get . }}{{ $url = .RelPermalink }}{{ end }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $url -}}
