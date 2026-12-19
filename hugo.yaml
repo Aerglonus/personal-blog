@@ -1,6 +1,8 @@
 baseURL: https://lonusu.com/
 title: Lonus
 defaultContentLanguage: en
+ignoreFiles:
+  - '(^|[/\\])AGENTS\.md$'
 languages:
   en:
     locale: en-US

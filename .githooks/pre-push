@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+zero=0000000000000000000000000000000000000000
+while read -r local_ref local_sha remote_ref remote_sha; do
+  remote_sha=$(printf '%s' "$remote_sha" | tr -d '\r')
+  if [ "$remote_ref" = refs/heads/main ] || [ "$local_sha" = "$zero" ]; then
+    echo "Direct main pushes and remote deletions are blocked ($remote_ref)." >&2
+    exit 1
+  fi
+  case "$remote_ref" in
+    refs/heads/*)
+      if [ "$remote_sha" != "$zero" ] && ! git merge-base --is-ancestor "$remote_sha" "$local_sha"; then
+        echo "Cannot verify a fast-forward for $remote_ref. Fetch and reconcile first." >&2
+        exit 1
+      fi ;;
+  esac
+done

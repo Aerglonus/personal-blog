@@ -1,14 +1,16 @@
-# Description
+## Summary
 
-Please include a summary of the change and which issue is fixed. Please also include relevant motivation and context. List any dependencies that are required for this change.
+Describe the change, motivation, dependencies and related issue, if any.
 
-Fixes # (issue)
+## Change type
 
-## Type of change
+- [ ] Fix
+- [ ] Feature
+- [ ] Breaking change
+- [ ] Documentation
+- [ ] Infrastructure or CI
 
-Please delete options that are not relevant.
+## Validation
 
-- [ ] Bug fix (non-breaking change which fixes an issue)
-- [ ] New feature (non-breaking change which adds functionality)
-- [ ] Breaking change (fix or feature that waould cause existing functionality to not work as expected)
-- [ ] This change requires a documentation update
+List commands and results, skipped checks, and relevant preview URLs.
+Mention affected published paths or translation gaps.

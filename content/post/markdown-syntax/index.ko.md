@@ -52,8 +52,8 @@ HTML의 `<h1>`부터 `<h6>`까지는 여섯 단계의 제목을 나타냅니다.
 
 #### 출처를 표시한 인용문
 
-> 메모리를 공유해서 소통하지 말고, 소통을 통해 메모리를 공유하라.<br>
-> — <cite>롭 파이크[^1]</cite>
+> 메모리를 공유해서 소통하지 말고, 소통을 통해 메모리를 공유하라.\
+> — *롭 파이크*[^1]
 
 [^1]: 2015년 11월 18일 Gopherfest에서 롭 파이크가 진행한 [발표](https://www.youtube.com/watch?v=PAAkCSZUG1c)에서 인용했습니다.
 
@@ -156,15 +156,15 @@ rev = "11f52b8c72fc3a568e8bb4a4cd1f3eb025ac2e13"
 
 ## 그 밖의 요소 — abbr, sub, sup, kbd, mark
 
-<abbr title="Graphics Interchange Format">GIF</abbr>는 비트맵 이미지 형식입니다.
+{{< inline-example abbr GIF "Graphics Interchange Format" >}}는 비트맵 이미지 형식입니다.
 
-H<sub>2</sub>O
+H{{< inline-example sub 2 >}}O
 
-X<sup>n</sup> + Y<sup>n</sup> = Z<sup>n</sup>
+X{{< inline-example sup n >}} + Y{{< inline-example sup n >}} = Z{{< inline-example sup n >}}
 
-세션을 종료하려면 <kbd><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Delete</kbd></kbd>를 누르세요.
+세션을 종료하려면 {{< inline-example kbd Ctrl >}}+{{< inline-example kbd Alt >}}+{{< inline-example kbd Delete >}}를 누르세요.
 
-대부분의 <mark>도롱뇽</mark>은 야행성이며 곤충이나 지렁이 같은 작은 생물을 사냥합니다.
+대부분의 {{< inline-example mark 도롱뇽 >}}은 야행성이며 곤충이나 지렁이 같은 작은 생물을 사냥합니다.
 
 ## 링크가 걸린 이미지
 
