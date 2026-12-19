@@ -1,0 +1,41 @@
+name: Report Cloudflare Pages deployment
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  checks: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: ${{ github.ref == 'refs/heads/main' && 'Production' || 'Preview' }}
+      url: ${{ steps.pages.outputs.url }}
+    steps:
+      - name: Wait for Cloudflare's build of this commit
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Only trust the Cloudflare Workers and Pages GitHub App.
+          for attempt in {1..60}; do
+            run=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+              --jq '[.check_runs[] | select(.app.id == 85455 and .name == "Cloudflare Pages")] | max_by(.id)')
+            case "$(jq -r '.conclusion' <<< "$run")" in
+              success)
+                url=https://lonusu.com/
+                if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+                  url=$(jq -er '.output.summary | match("https://[a-z0-9-]+[.]lonus-blog[.]pages[.]dev").string' <<< "$run")
+                fi
+                echo "url=$url" >> "$GITHUB_OUTPUT"
+                exit 0
+                ;;
+              null) sleep 10 ;;
+              *) echo "::error::Cloudflare Pages did not deploy this commit"; exit 1 ;;
+            esac
+          done
+          echo "::error::Timed out waiting for Cloudflare Pages"
+          exit 1
