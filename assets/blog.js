@@ -1,0 +1,59 @@
+const menu = document.querySelector('#menu')
+const nav = document.querySelector('#nav')
+function setMenu(open) {
+  nav.classList.toggle('open', open)
+  menu.setAttribute('aria-expanded', String(open))
+}
+menu.onclick = () => setMenu(!nav.classList.contains('open'))
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') setMenu(false)
+})
+const theme = document.querySelector('#theme')
+const root = document.documentElement
+function showTheme() {
+  theme.textContent = root.dataset.theme === 'light' ? '☾' : '☼'
+}
+showTheme()
+theme.onclick = () => {
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light'
+  showTheme()
+  try { localStorage.setItem('theme', root.dataset.theme) } catch {}
+}
+for (const pre of document.querySelectorAll('.prose pre')) {
+  const box = document.createElement('div')
+  box.className = 'snippet'
+  const tools = document.createElement('div')
+  tools.className = 'toolbar'
+  const copy = document.createElement('button')
+  copy.textContent = 'Copy'
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(pre.textContent)
+      copy.textContent = 'Copied!'
+    } catch {
+      window.getSelection().selectAllChildren(pre)
+      copy.textContent = 'Selected'
+    }
+    setTimeout(() => copy.textContent = 'Copy', 2000)
+  }
+  tools.append(pre.querySelector('code')?.dataset.lang || 'Code', copy)
+  pre.before(box)
+  box.append(tools, pre)
+}
+const query = document.querySelector('#query')
+if (query) {
+  const rows = [...document.querySelectorAll('.row')]
+  const index = new Map()
+  function filter() {
+    const term = query.value.trim().toLowerCase()
+    for (const row of rows) {
+      row.hidden = !(row.textContent + (index.get(row.pathname) || '')).toLowerCase().includes(term)
+    }
+    document.querySelector('#empty').hidden = rows.some(row => !row.hidden)
+  }
+  query.oninput = filter
+  fetch('index.json').then(r => r.json()).then(posts => {
+    for (const post of posts) index.set(post.permalink, post.content + ' ' + post.tags)
+    filter()
+  }).catch(filter)
+}

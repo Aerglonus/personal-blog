@@ -1,0 +1,26 @@
+baseURL: https://lonusu.com/
+title: Lonus
+defaultContentLanguage: en
+languages:
+  en:
+    locale: en-US
+    label: English
+    weight: 1
+  ko:
+    locale: ko-KR
+    label: 한국어
+    weight: 2
+permalinks:
+  post: /p/:slug/
+  page: /:slug/
+params:
+  description: Just dumping everything I learn.
+  comments: aerglonus/blog-comments
+  adsense: ca-pub-7891761786816782
+  slot: "4398446754"
+services:
+  googleAnalytics:
+    id: G-KRFQQ0W2S9
+markup:
+  highlight:
+    style: dracula

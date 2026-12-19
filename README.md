@@ -1,19 +1,22 @@
-# Hugo Example
+# Lonus
 
-This directory is a brief example of a [Hugo](https://gohugo.io/) app that can be deployed to Vercel with zero configuration.
+Personal blog built with Hugo 0.172.3. Templates live in layouts, CSS and JS in assets,
+and local fonts and pixel artwork in static. No Node or Go dependencies are needed.
 
-## Deploy Your Own
+## Write a post
 
-Deploy your own Hugo project with Vercel.
+1. Run `hugo new content post/my-topic/index.md`.
+2. Edit the Markdown and add any images next to it. Set image to a filename for
+   a cover, or leave it blank. An optional static/art/my-topic.webp takes precedence.
+3. Add index.ko.md in the same folder for Korean. Keep titles or slugs stable after
+   publication because Utterances associates threads with paths.
+4. Preview drafts with `hugo server -D`. Set draft to false when ready.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/vercel/vercel/tree/main/examples/hugo&template=hugo)
+## Deploy
 
-_Live Example: https://hugo-template.vercel.app_
-
-### How We Created This Example
-
-To get started with Hugo for deployment with Vercel, you can use the [Hugo CLI](https://gohugo.io/commands/) to initialize the project:
-
-```shell
-$ hugo new site project-name
-```
+Cloudflare Pages project lonus-blog tracks Aerglonus/personal-blog. Push a
+branch for a preview, then merge into main for production. Build from the
+repository root with `hugo --gc --minify`, output public, HUGO_VERSION=0.172.3.
+Check /, /ko/, /search/, /archives/, post aliases, and /sitemap.xml before release.
+Use the Pages deployment history to roll back. Previous Stack settings and
+retired Vercel workflows are preserved under docs/legacy.
