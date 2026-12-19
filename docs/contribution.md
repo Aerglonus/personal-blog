@@ -25,5 +25,6 @@ for preview behavior.
 
 Use the [PR template](../PULL_REQUEST_TEMPLATE.md). Include relevant
 checks and preview results. Protected `main` requires one approval for
-non-admins and the Cloudflare Pages check from app 85455. Administrators retain the existing bypass. Prefer a reviewed
+non-admins. Both Hugo validation from GitHub Actions and Cloudflare Pages
+from app 85455 must pass. Administrators retain the existing bypass. Prefer a reviewed
 PR when another reviewer is available.
